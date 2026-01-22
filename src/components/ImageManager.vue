@@ -43,7 +43,8 @@
               <img v-lazy-load="image.url" :alt="image.name" class="lazy-image">
             </div>
             <div class="image-info">
-              <div class="image-name">{{ image.name }}</div>
+              <a class="image-name" :href="image.url" target="_blank"> {{image.name}} </a>
+<!--              <div class="image-name">{{ image.name }}</div>-->
               <div class="image-size">{{ image.size }}</div>
             </div>
             <button class="delete-btn" @click="deleteImage(image.id)" :disabled="isUploading || isImageIndexUpdating">×</button>
@@ -87,7 +88,7 @@
               </div>
               <h3>拖放文件到此处</h3>
               <p>或点击选择多个文件</p>
-              <p class="file-type-hint">支持格式：JPG,单个文件不超过2MB</p>
+              <p class="file-type-hint">支持格式：JPG,单个文件不超过20MB</p>
             </div>
 
             <input type="file" id="multiFileInput" multiple accept=".jpg, .jpeg"
@@ -270,8 +271,11 @@ export default {
     });
 
     // 模拟API URL
-    const apiUrl = 'http://192.168.32.116/api/image';
-    const imgUrl = 'http://192.168.32.116/image';
+    // const apiUrl = 'http://192.168.32.116:81/api/image';
+    // const imgUrl = 'http://192.168.32.116:81/image';
+    // 部署
+    const apiUrl = '/api/image';
+    const imgUrl = '/image';
 
     // 计算属性
     const filteredImages = computed(() => {
@@ -305,6 +309,7 @@ export default {
         images.value = data.map(item => ({
           id: item,
           name: `${item}`,
+          // url: `${apiUrl}/get?filename=${item}`,
           url: `${imgUrl}/${item}`,
           size: '240×240'
         }));
@@ -536,8 +541,8 @@ export default {
 
       // 检查文件大小
       const validFiles = imageFiles.filter(file => {
-        if (file.size > 2 * 1024 * 1024) {
-          alert(`文件 ${file.name} 超过2MB限制，已跳过`);
+        if (file.size > 20 * 1024 * 1024) {
+          alert(`文件 ${file.name} 超过20MB限制，已跳过`);
           return false;
         }
         return true;
@@ -605,7 +610,7 @@ export default {
 
       try {
         // 模拟上传延迟
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // await new Promise(resolve => setTimeout(resolve, 1000));
 
         // 创建FormData并上传
         const formData = new FormData();
